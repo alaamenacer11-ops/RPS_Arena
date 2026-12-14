@@ -1,65 +1,57 @@
-"""P2 - camera.py
-Webcam, hand box crop, preprocessing and smoothing.
-
-STAND-IN: basic versions so others can test. P2 improves/finishes them.
-"""
-from collections import Counter, deque
 
 import cv2
 import numpy as np
+from collections import Counter, deque
 
-import config
+predictions = deque(maxlen=5)
 
-_recent = deque(maxlen=config.SMOOTH_FRAMES)
+# The box will be provided by the shared team config during integration
+def draw_box(frame, BOX=None):
+    if BOX is None:
+        import config
+        BOX = config.BOX
 
+    x1, y1, x2, y2 = BOX
+    cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+    return frame
+
+def get_hand_crop(frame, BOX=None):
+    if BOX is None:
+        import config
+        BOX = config.BOX
+
+    x1, y1, x2, y2 = BOX
+    return frame[y1:y2, x1:x2].copy()
+
+def preprocess(crop):
+    crop = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+    crop = cv2.resize(crop, (150, 150))
+    crop = crop.astype("float32") / 255.0
+    crop = np.expand_dims(crop, axis=0)
+    return crop
+
+def smooth(move):
+    predictions.append(move)
+    return Counter(predictions).most_common(1)[0][0]
 
 def open_camera():
-    """-> cap, or None if no camera (no crash!)"""
+    """Open webcam safely."""
     cap = cv2.VideoCapture(0)
+
     if not cap.isOpened():
-        print("Camera not found - switching to keyboard mode.")
+        print("Camera not found. Switching to keyboard mode.")
+        cap.release()
         return None
+
     return cap
 
 
-def read_frame(cap):
-    """-> mirrored frame, or None"""
-    if cap is None:
+def get_frame(cap):
+    """Read and mirror webcam frame."""
+    ret, frame = cap.read()
+
+    if not ret:
         return None
-    ok, frame = cap.read()
-    return cv2.flip(frame, 1) if ok else None
 
-
-def get_hand_crop(frame):
-    """-> the image inside BOX"""
-    x1, y1, x2, y2 = config.BOX
-    return frame[y1:y2, x1:x2]
-
-
-def preprocess(crop):
-    """-> array shape (1, 150, 150, 3), values 0-1 (BGR converted to RGB)"""
-    rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
-    rgb = cv2.resize(rgb, (config.IMG_SIZE, config.IMG_SIZE))
-    return np.expand_dims(rgb.astype("float32") / 255.0, axis=0)
-
-
-def smooth(move):
-    """-> most common move of the last SMOOTH_FRAMES frames"""
-    _recent.append(move)
-    return Counter(_recent).most_common(1)[0][0]
-
-
-if __name__ == "__main__":
-    cap = open_camera()
-    while cap is not None:
-        frame = read_frame(cap)
-        if frame is None:
-            break
-        x1, y1, x2, y2 = config.BOX
-        cv2.rectangle(frame, (x1, y1), (x2, y2), (255, 255, 255), 2)
-        cv2.imshow("camera test - q to quit", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
-            break
-    if cap is not None:
-        cap.release()
-    cv2.destroyAllWindows()
+    frame = cv2.flip(frame, 1)
+    return frame
