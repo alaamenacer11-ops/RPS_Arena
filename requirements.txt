@@ -1,0 +1,6 @@
+tensorflow
+tensorflow-datasets
+opencv-python
+numpy
+matplotlib
+scikit-learn
