@@ -102,6 +102,7 @@ def draw_game_over(frame, winner, stats):
 #testing (this wont work unless u run the program from this file directly)
 if __name__ == "__main__":
     frame = np.full((480, 640, 3), 180, np.uint8)  #grey test image
+    #uncomment by the part u want to test
     """draw_countdown(frame, 3)
     draw_round_info(frame, 2, 1, 0)
     draw_box(frame)
