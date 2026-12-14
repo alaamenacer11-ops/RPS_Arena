@@ -36,12 +36,12 @@ def top_scores(n=5):
 
 
 # testing alone
-# if __name__ == "__main__":
-#     save_score("Sara", 5)
-#     save_score("Ali", 4)
-#     save_score("Budi", 2)
-#     save_score("Citra", 3)
-#     save_score("Dewi", 1)
-#     save_score("Eka", 4)
-#     print("Top 5:", top_scores())
-#     print("Top 3:", top_scores(3))
+if __name__ == "__main__":
+    save_score("Sara", 5)
+    save_score("Ali", 4)
+    save_score("Budi", 2)
+    save_score("Citra", 3)
+    save_score("Dewi", 1)
+    save_score("Eka", 4)
+    print("Top 5:", top_scores())
+    print("Top 3:", top_scores(3))
