@@ -17,7 +17,7 @@ def count_moves(history):
 
 
 def build_transitions(history):
-    """Count what the player played A       FTER each move."""
+    """Count what the player played AFTER each move."""
     next_count= {
         "rock":   {'rock': 0,  'paper': 0, 'scissors': 0},
         "paper":   {"rock": 0, "paper": 0, "scissors": 0},
