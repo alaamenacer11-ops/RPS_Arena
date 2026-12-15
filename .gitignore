@@ -5,3 +5,4 @@ venv/
 .DS_Store
 data/leaderboard.json
 graphs/overlay_test.png
+models/*.h5
