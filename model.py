@@ -3,7 +3,7 @@ import tensorflow as tf
 
 import config
 
-MODEL_FILE = "models/Model_4_classes.h5"
+MODEL_FILE = "models/rps_model.h5"
 SOURCE_CLASSES = ["Nothing", "Paper", "Rock", "Scissors"]
 
 _model = tf.keras.models.load_model(MODEL_FILE, compile=False)
