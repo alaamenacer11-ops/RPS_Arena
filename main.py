@@ -6,6 +6,7 @@ import config
 from ai_opponent import ai_choose, get_stats
 from game import Game
 from leaderboard import save_score, top_scores
+import numpy as np
 
 KEY_TO_MOVE = {ord("r"): "rock", ord("p"): "paper", ord("s"): "scissors"}  # keyboard fallback keys
 RESULT_SECONDS = 2      # how long "You win / You lose" stays on screen
@@ -18,27 +19,58 @@ print("Hello ", player)
 
 
 def menu():
-    print("1.Play game")
-    print("2.Leaderboard")
-    print("3.Quit")
+    """Show the menu in a window and return "1", "2" or "3"."""
+    options = ["Play game", "Leaderboard", "Quit"]
+    selected = 0
+    while True:
+        frame = np.zeros((480, 640, 3), np.uint8)
+        overlay.draw_menu(frame, options, selected)
+        overlay.center_text(frame, "W/S = move   ENTER = choose", 450, 0.6, config.COLORS["text"])
+        cv2.imshow(config.WINDOW_NAME, frame)
+
+        key = cv2.waitKey(0) & 0xFF
+        if key == ord("w"):
+            selected = (selected - 1) % len(options)
+        elif key == ord("s"):
+            selected = (selected + 1) % len(options)
+        elif key == 13:                      # Enter
+            cv2.destroyAllWindows()
+            return str(selected + 1)
+        elif key in (ord("1"), ord("2"), ord("3")):
+            cv2.destroyAllWindows()
+            return chr(key)
 
 
 def choose_difficulty():
-    """Ask easy or hard (hard = the AI learns your habits)."""
-    level = input("Difficulty (easy / hard): ").strip().lower()
-    if level not in ("easy", "hard"):
-        print("Unknown choice, using hard.")
-        level = "hard"
-    return level
+    """Show Easy/Hard in a window and return "easy" or "hard"."""
+    options = ["Easy", "Hard"]
+    selected = 0
+    while True:
+        frame = np.zeros((480, 640, 3), np.uint8)
+        overlay.draw_menu(frame, options, selected)
+        overlay.center_text(frame, "W/S = move   ENTER = choose", 450, 0.6, config.COLORS["text"])
+        cv2.imshow(config.WINDOW_NAME, frame)
+
+        key = cv2.waitKey(0) & 0xFF
+        if key == ord("w"):
+            selected = (selected - 1) % len(options)
+        elif key == ord("s"):
+            selected = (selected + 1) % len(options)
+        elif key == 13:                      # Enter
+            cv2.destroyAllWindows()
+            return options[selected].lower()
 
 
 def show_leaderboard():
-    print("=== TOP 5 ===")
+    """Show the top 5 scores in a window."""
     scores = top_scores(5)
+    frame = np.zeros((480, 640, 3), np.uint8)   # black background
+    overlay.draw_leaderboard(frame, scores)
     if len(scores) == 0:
-        print("No scores yet.")
-    for i, (name, score) in enumerate(scores, start=1):
-        print(f"{i}. {name} - {score}")
+        overlay.center_text(frame, "No scores yet.", 250, 0.9, config.COLORS["text"])
+    cv2.imshow(config.WINDOW_NAME, frame)
+    cv2.waitKey(0)              # wait for any key
+    cv2.destroyAllWindows()
 
 
 def keyboard_game(game):
@@ -175,8 +207,7 @@ def play_game():
 
 running = True
 while running:
-    menu()
-    choice = input("Enter your choice:")
+    choice = menu()
     if choice == "1":
         print("Let's start the game!")
         play_game()
