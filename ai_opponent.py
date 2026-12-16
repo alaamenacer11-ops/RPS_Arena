@@ -1,37 +1,87 @@
-"""P5 - ai_opponent.py
-The AI opponent, end-of-game stats and the AI brain panel.
+# ai_opponent.py - P5: Adaptive AI for RPS Arena
+# References:
+#   random module: https://docs.python.org/3/library/random.html
+#   dictionaries:  https://docs.python.org/3/tutorial/datastructures.html
 
-STAND-IN: random AI only. P5 replaces with the adaptive AI.
-"""
+
 import random
-from collections import Counter
-
-import config
+from config import MOVES, COUNTER, RANDOM_ROUNDS, RANDOM_CHANCE
 
 
-def ai_choose(history, difficulty):
-    """-> "rock" / "paper" / "scissors" """
-    return random.choice(config.MOVES)
+def count_moves(history):
+    """Count how many times each move was played."""
+    counts = {"rock": 0, "paper": 0, "scissors": 0}
+    for move in history:
+        counts[move] += 1
+    return counts
 
 
-def get_stats(history):
-    """-> {"rock": 60, "paper": 20, "scissors": 20, "habit": "..."} (percentages)"""
-    counts = Counter(history)
-    total = max(len(history), 1)
-    stats = {m: round(100 * counts[m] / total) for m in config.MOVES}
-    stats["habit"] = ""
-    return stats
+def build_transitions(history):
+    """Count what the player played AFTER each move."""
+    next_count= {
+        "rock":   {'rock': 0,  'paper': 0, 'scissors': 0},
+        "paper":   {"rock": 0, "paper": 0, "scissors": 0},
+        "scissors": {'rock': 0, "paper": 0, 'scissors': 0},
+    }
+    for i in range(len(history) - 1):
+        next_count[history[i]][history[i + 1]] += 1
+    return next_count
 
 
 def predict_next(history):
-    """-> ("rock", 0.70)  the AI's guess of the player's next move"""
-    return random.choice(config.MOVES), 0.33
+    """Guess the player's next move (None if not enough data)."""
+    
+    if len(history) < 2:
+        return None
+    after_last = build_transitions(history)[history[-1]]
+    
+    if sum(after_last.values()) == 0:
+        return None
+    return max(after_last, key=after_last.get)
 
 
-def draw_ai_brain(frame, guess, conf, ai_move):
-    """Draws the AI brain panel on screen (Hard mode only)."""
-    pass
+def ai_choose(history, difficulty='hard'):
+    """Easy = random. Hard = beat the player's habit."""
+    
+    if difficulty =='easy':
+        return random.choice(MOVES)
+    
+    if len(history) < RANDOM_ROUNDS:  # not enough data yet
+        return random.choice(MOVES)
+    
+    if random.random() < RANDOM_CHANCE:     # 20% surprise
+        return random.choice(MOVES)
+    guess = predict_next(history)
+    
+    if guess is None:
+        return random.choice(MOVES)
+    return COUNTER[guess]    # play what beats the guess
 
 
+def get_stats(history):
+    """Percentage of each move + a sentence about the favourite move."""
+    
+    counts = count_moves(history)
+    stats = {}
+    if len(history) == 0:
+        return {"habit": 'No moves played'}
+    for move in counts:
+        stats[move] = round(counts[move] / len(history) * 100)
+    fav = max(counts, key=counts.get)
+    stats["habit"] = f"You played {fav} {stats[fav]}% of the time"
+    return stats
+
+
+# Test
 if __name__ == "__main__":
-    print(ai_choose(["rock"] * 5, "hard"), get_stats(["rock", "rock", "paper"]))
+    history = []
+    ai_score = 0
+    for r in range(20):
+        ai = ai_choose(history)
+        if ai == "paper":        # the player always plays rock
+            ai_score += 1
+        history.append("rock")
+    print("AI won", ai_score, 'out of 20')
+    print(get_stats(['rock', "rock", 'paper', "rock", 'scissors']))
+
+    

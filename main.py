@@ -1,4 +1,4 @@
-from ai_opponent import ai_choose,get_starts
+from ai_opponent import ai_choose,get_stats
 import cv2
 import overlay
 import camera
