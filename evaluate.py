@@ -15,7 +15,6 @@ GRAPHS_DIR = "graphs"
 
 # See: https://www.tensorflow.org/tutorials/keras/save_and_load
 def load_trained_model():
-    """Load the trained model file made by P1."""
     model = tf.keras.models.load_model(MODEL_PATH)
     print("Model loaded from", MODEL_PATH)
     return model
@@ -45,14 +44,12 @@ def load_dataset_test():
 # See: https://www.tensorflow.org/api_docs/python/tf/keras/Model#predict
 # and https://numpy.org/doc/stable/reference/generated/numpy.argmax.html
 def predict_labels(model, images):
-    """Ask the model to guess every photo -> array of label numbers (0/1/2)."""
     probabilities = model.predict(images, batch_size=32, verbose=0)
     return np.argmax(probabilities, axis=1)
 
 
 # See: https://docs.python.org/3/library/functions.html#zip
 def calculate_accuracy(correct_labels, predicted_labels):
-    """Count how many guesses are right -> accuracy between 0 and 1."""
     right = 0
     for correct, guess in zip(correct_labels, predicted_labels):
         if correct == guess:
@@ -61,7 +58,6 @@ def calculate_accuracy(correct_labels, predicted_labels):
 
 # Adapted from: https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ConfusionMatrixDisplay.html
 def save_confusion_matrix(correct_labels, predicted_labels, title, filename):
-    """Make a confusion matrix, save it as an image in graphs/, and return the matrix."""
     matrix = confusion_matrix(correct_labels, predicted_labels, labels=[0, 1, 2])
 
     display = ConfusionMatrixDisplay(matrix, display_labels=MOVES)
@@ -78,7 +74,6 @@ def save_confusion_matrix(correct_labels, predicted_labels, title, filename):
 
 # Sorting adapted from: https://www.geeksforgeeks.org/?p=1146153
 def most_confused(matrix, top=3):
-    """Find the most common mistakes, e.g. 'scissors read as paper: 25 times'."""
     mistakes = []
     for true_index in range(len(MOVES)):
         for guess_index in range(len(MOVES)):
