@@ -1,8 +1,6 @@
 import json
 import os
-
 from config import LEADERBOARD_PATH
-
 
 # Adapted from: https://www.datacamp.com/tutorial/how-to-check-if-a-file-exists-in-python
 # and https://docs.python.org/3/tutorial/errors.html#handling-exceptions
@@ -16,7 +14,6 @@ def load_scores():
         print("Leaderboard file is broken, starting from empty.")
         return []
 
-
 # Adapted from: https://blog.finxter.com/how-to-append-data-to-a-json-file-in-python/
 def save_score(name, score):
     scores = load_scores()
@@ -25,14 +22,12 @@ def save_score(name, score):
     with open(LEADERBOARD_PATH, "w", encoding="utf-8") as file:
         json.dump(scores, file, indent=2)
 
-
 # Adapted from: https://www.geeksforgeeks.org/?p=1146153
 # and https://www.101computing.net/?p=4033
 def top_scores(n=5):
     scores = load_scores()
     ranked = sorted(scores, key=lambda entry: entry["score"], reverse=True)
     return [(entry["name"], entry["score"]) for entry in ranked[:n]]
-
 
 # testing alone
 if __name__ == "__main__":
