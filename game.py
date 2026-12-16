@@ -1,4 +1,6 @@
-BEATS = {"rock": "scissor", "scissor": "paper", "paper": "rock"}
+from config import MOVES, BEST_OF
+
+BEATS = {"rock": "scissors", "scissors": "paper", "paper": "rock"}
 KEY_TO_MOVE = {"r": "rock", "p": "paper", "s": "scissors"}
 
 def winner(player, ai):

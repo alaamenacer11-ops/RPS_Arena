@@ -46,7 +46,7 @@ def play_game():
             )
 
         cv2.imshow(config.WINDOW_NAME,frame)
-        abc=cv2.waitkey(1)#abd means alphabet
+        abc=cv2.waitKey(1)#abd means alphabet
         if abc==ord("q"):#quit the loop
             break
         if abc==ord(" ")and player_gesture in config.MOVES:

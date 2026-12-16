@@ -12,3 +12,4 @@ COLORS = {"win": (0, 255, 0), "lose": (0, 0, 255),
 COUNTER = {"rock": "paper", "paper": "scissors", "scissors": "rock"}
 RANDOM_ROUNDS = 3
 RANDOM_CHANCE = 0.2
+WINDOW_NAME = "RPS Arena"
