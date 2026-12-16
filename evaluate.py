@@ -47,7 +47,6 @@ def predict_labels(model, images):
     probabilities = model.predict(images, batch_size=32, verbose=0)
     return np.argmax(probabilities, axis=1)
 
-
 # See: https://docs.python.org/3/library/functions.html#zip
 def calculate_accuracy(correct_labels, predicted_labels):
     right = 0
@@ -99,8 +98,7 @@ if __name__ == "__main__":
     accuracy = calculate_accuracy(test_labels, predicted_labels)
     print("Accuracy:", round(accuracy * 100, 2), "%")
 
-    matrix = save_confusion_matrix(test_labels, predicted_labels,
-                                   "Dataset test set", "confusion_matrix_dataset.png")
+    matrix = save_confusion_matrix(test_labels, predicted_labels, "Dataset test set", "confusion_matrix_dataset.png")
 
     print(matrix)
 
