@@ -19,7 +19,7 @@ Features: live gesture recognition, Easy/Hard modes, on-screen emoji and score o
   - The model file models/rps_model.h5
 
 
-10)INSTALLATION
+3)INSTALLATION
   1. Open a terminal in the RPS_Arena folder (Windows: click the folder's address bar, type cmd, press Enter).
   2. Run: pip install -r requirements.txt
   3. Download our fine-tuned model and put it in the models folder. It must be named rps_model.h5:
@@ -32,14 +32,14 @@ Features: live gesture recognition, Easy/Hard modes, on-screen emoji and score o
 
 
 
-3) HOW TO RUN
+4) HOW TO RUN
 
 Run python main.py
 
 Type your name and press Enter. Use the same name every time as your points and moves history are saved under it.
 
 
-4) HOW TO PLAY
+5) HOW TO PLAY
 
 Press(focus) on the running window first.
 
@@ -73,7 +73,7 @@ Menu:  W/S=move,  ENTER=choose
 	
 
 
-5) HOW IT WORKS
+6) HOW IT WORKS
 
 Recognition: the camera image in the box is resized to 150 x 150 and sent to a CNN (InceptionV3, fine-tuned on our own webcam photos). It picks one of four labels: nothing, paper, rock or scissors. Below 60% confidence it counts as "no hand". On 120 test photos it scored 96.7% before fine-tuning and 98.3% after (see graphs/).
 
@@ -82,7 +82,7 @@ AI: in Easy mode it plays randomly. In Hard mode it guesses your next move from 
 Leaderboard: an Easy win gives 1 point, a Hard win 2 points. The top 5 players are shown with points and wins/games played (saved in data/leaderboard.json, created automatically).
 
 
-6) PROJECT FILES
+7) PROJECT FILES
 
   main.py            starts the game (menus, game loop)
   config.py          shared settings
@@ -103,7 +103,7 @@ Leaderboard: an Easy win gives 1 point, a Hard win 2 points. The top 5 players a
 The tools are not needed to play.
 
 
-7) TROUBLESHOOTING
+8) TROUBLESHOOTING
 
   "No module named ..."       pip install -r requirements.txt
   "Model could not be loaded" check models/rps_model.h5 exists
@@ -111,7 +111,7 @@ The tools are not needed to play.
   Camera doesn't open         close other apps using the camera
 
 
-8) TEAM
+9) TEAM
 
   Adem Sassi               Model        train_model.py, model.py
   Wissal Samti             Webcam       camera.py, collect_photos.py
@@ -121,7 +121,7 @@ The tools are not needed to play.
   Duan Yingshu             Integration  main.py, README.txt, requirements.txt
 
 
-9) CREDITS AND SOURCES
+10) CREDITS AND SOURCES
 
 Adapted code is marked in the source files with its URL.
 
