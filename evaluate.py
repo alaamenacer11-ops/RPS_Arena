@@ -17,7 +17,7 @@ GRAPHS_DIR = "graphs"
 RESULT_NAME = "confusion_matrix_webcam_after.png"          # change to ..._after.png after fine-tuning
 
 
-# See: https://www.tensorflow.org/tutorials/keras/save_and_load
+# Loading a model: https://www.tensorflow.org/tutorials/keras/save_and_load
 def load_trained_model():
     model = tf.keras.models.load_model(MODEL_PATH, compile=False)
     print("Model loaded from", MODEL_PATH)
@@ -43,14 +43,14 @@ def load_webcam_test():
     return np.array(images), np.array(labels)
 
 
-# See: https://www.tensorflow.org/api_docs/python/tf/keras/Model#predict
-# and https://numpy.org/doc/stable/reference/generated/numpy.argmax.html
+# Predicting: https://www.tensorflow.org/api_docs/python/tf/keras/Model#predict
+# argmax: https://numpy.org/doc/stable/reference/generated/numpy.argmax.html
 def predict_labels(model, images):
     probabilities = model.predict(images, batch_size=32, verbose=0)
     return np.argmax(probabilities, axis=1)
 
 
-# See: https://docs.python.org/3/library/functions.html#zip
+# zip: https://docs.python.org/3/library/functions.html#zip
 def calculate_accuracy(correct_labels, predicted_labels):
     right = 0
     for correct, guess in zip(correct_labels, predicted_labels):
@@ -87,7 +87,7 @@ def save_confusion_matrix(correct_labels, predicted_labels, title, filename):
     return matrix
 
 
-# Sorting adapted from: https://www.geeksforgeeks.org/?p=1146153
+# Sorting a list of dicts: https://www.geeksforgeeks.org/?p=1146153
 def most_confused(matrix, top=3):
     mistakes = []
     for true_index in range(len(CLASSES)):

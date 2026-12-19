@@ -11,7 +11,7 @@ from leaderboard import save_result, top_players
 move={ord("r"): "rock", ord("p"): "paper", ord("s"): "scissors"}
 timeof_result=2      # The time remains displayed on the screen to show result
 timeof_over=6   # The time remains displayed on the screen after game over
-ENTER_KEY=13
+ENTER_KEY=13   #13is the key code for Enter
 
 
 def select(options, back=False):#allow people to choose menu using keyboard and select an option by pressing Enter 
@@ -23,6 +23,7 @@ def select(options, back=False):#allow people to choose menu using keyboard and 
         if back:
             hint+="   ESC=back"
         overlay.center_text(frame, hint, 450, 0.6, config.COLORS["text"])
+        #I just learn how to use cv2 in this video Link:https://www.bilibili.com/video/BV14A411C7ZE/?spm_id_from=333.788.videopod.episodes&vd_source=dd68adc8634a9ae09b8dcefaaf9810ac&p=4
         cv2.imshow(config.WINDOW_NAME, frame)
 
         key=cv2.waitKey(50) & 0xFF  #"50":wait for 50ms, "& 0xFF":extracts the lower 8 bits of the key press return value, making key codes easier to process consistently
@@ -37,7 +38,7 @@ def select(options, back=False):#allow people to choose menu using keyboard and 
         elif key == ENTER_KEY:
             cv2.destroyAllWindows()
             return selected
-        elif key == 27 and back:
+        elif key == 27 and back:  #27 is the key code for ESC
             cv2.destroyAllWindows()
             return None
 
@@ -98,7 +99,7 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
         frame=camera.read_frame(cap)
         if frame is None:
             print("Can not read camera frame.")
-            return False  # camera failed -> play_game switches to keyboard mode
+            return False  # camera failed, play_game switches to keyboard mode
 
         crop=camera.get_hand_crop(frame)
         if crop.size > 0:
@@ -112,12 +113,12 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
 
         now=time.time() 
         locked_move=None
-
-        if state == "waiting":
+#Adapted from:https://codesignal.com/learn/courses/polishing-your-first-pygame-game/lessons/building-pygame-game-states
+        if state == "waiting":#In my code I change "playing","start" to "waiting","countdown" and add something in my own
             if key == ord(" "): #if player enter space, then start countdown
                 state="countdown"
                 state_start=now
-                last_player=None
+                last_player=None          
             elif key in move:
                 locked_move=move[key]
                 confidence=None #added by ahmed(if we used keyboard the confidence is none)
@@ -142,7 +143,7 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
             if now - state_start >= timeof_over or key == ord(" "): #enter space,then exit
                 return True
 
-        
+        #check the gesture is effective or not
         if locked_move in config.MOVES:
             ai_move=ai_choose(game.past + game.history, game.difficulty)
             last_result=game.play_round(locked_move, ai_move)
@@ -169,6 +170,7 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
                 overlay.center_text(frame, "SPACE=play   R/P/S=keyboard   Q=quit", 465, 0.6, config.COLORS["text"])
                 if player_gesture == "nothing":
                     overlay.center_text(frame, "Put your hand in the box", 362, 0.7, config.COLORS["draw"])
+
         cv2.imshow(config.WINDOW_NAME, frame)
 
 
@@ -176,16 +178,17 @@ def play_game(player):#Run one full game and save the player's score.
     level=choose_difficulty()
     if level is None:
         return None
-    game=Game(player, config.BEST_OF, level)
+    game=Game(player, config.BEST_OF, level)#create a new object and import name,history,level
     game.past=load_history(player)
 
     cap=camera.open_camera()
     predict_move=None
     if cap is not None:
         # Adapted from: https://www.bilibili.com/video/BV13W3LzGEjR/
+        #it is just a teaching video and I learn how to use try and exception from this video
         try:
             from model import predict_move
-        except Exception as error:   # model file or TensorFlow missing
+        except Exception as error:   # model file or TensorFlow missing and then do this
             print("Model could not be loaded:", error)
             cap.release()
             cap=None

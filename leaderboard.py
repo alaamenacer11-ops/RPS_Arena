@@ -2,8 +2,8 @@ import json
 import os
 from config import LEADERBOARD_PATH
 
-# Adapted from: https://www.datacamp.com/tutorial/how-to-check-if-a-file-exists-in-python
-# and https://docs.python.org/3/tutorial/errors.html#handling-exceptions
+# Checking a file exists: https://www.datacamp.com/tutorial/how-to-check-if-a-file-exists-in-python
+# Handling errors: https://docs.python.org/3/tutorial/errors.html#handling-exceptions
 def load_scores():
     if not os.path.exists(LEADERBOARD_PATH):
         return []
@@ -17,6 +17,7 @@ def load_scores():
 POINTS = {"easy": 1, "hard": 2}
 
 
+# Adapted from: https://blog.finxter.com/how-to-append-data-to-a-json-file-in-python/
 def save_result(name, won, difficulty):
     """Store one finished game: who played, if they won, on which level."""
     scores = load_scores()
@@ -27,6 +28,7 @@ def save_result(name, won, difficulty):
 
 
 # setdefault: https://docs.python.org/3/library/stdtypes.html#dict.setdefault
+# Sorting: https://docs.python.org/3/howto/sorting.html
 def top_players(n=5):
     """Add up each player's games and return [(name, text)] best first."""
     totals = {}
@@ -53,3 +55,4 @@ if __name__ == "__main__":
     save_result("Sara", False, "easy")
     save_result("Ali", True, "easy")
     print(top_players())
+    os.remove(LEADERBOARD_PATH)
