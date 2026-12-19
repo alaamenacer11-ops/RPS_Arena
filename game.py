@@ -27,6 +27,7 @@ class Game:
          self.round_no = 0
          self.history = []
          self.results = []
+         self.past = []
 
     def play_round(self, player_move, ai_move):
         if self.is_over():

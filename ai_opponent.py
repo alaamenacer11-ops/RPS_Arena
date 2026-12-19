@@ -6,7 +6,8 @@
 
 import random
 from config import MOVES, COUNTER, RANDOM_ROUNDS, RANDOM_CHANCE
-
+import os
+import json
 
 def count_moves(history):
     """Count how many times each move was played."""
@@ -71,7 +72,32 @@ def get_stats(history):
     stats["habit"] = f"You played {fav} {stats[fav]}% of the time"
     return stats
 
+HISTORY_PATH = "data/history.json"
 
+
+# Reference: https://docs.python.org/3/library/json.html
+def read_all_histories():
+    """Return every player's saved moves ({} if no usable file)."""
+    try:
+        with open(HISTORY_PATH, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def load_history(name):
+    """Return one player's past moves."""
+    return read_all_histories().get(name.lower(), [])
+
+
+def save_history(name, new_moves):
+    """Add this game's moves, keeping the last 200."""
+    data = read_all_histories()
+    key = name.lower()
+    data[key] = (data.get(key, []) + new_moves)[-200:]
+    os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
+    with open(HISTORY_PATH, "w", encoding="utf-8") as file:
+        json.dump(data, file)
 # Test
 if __name__ == "__main__":
     history = []

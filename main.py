@@ -4,9 +4,9 @@ import numpy as np
 import camera
 import config
 import overlay
-from ai_opponent import ai_choose, get_stats
 from game import Game
-from leaderboard import save_score, top_scores
+from ai_opponent import ai_choose, get_stats, load_history, save_history
+from leaderboard import save_result, top_players
 
 move={ord("r"): "rock", ord("p"): "paper", ord("s"): "scissors"}
 timeof_result=2      # The time remains displayed on the screen to show result
@@ -14,12 +14,15 @@ timeof_over=6   # The time remains displayed on the screen after game over
 ENTER_KEY=13
 
 
-def select(options):#allow people to choose menu using keyboard and select an option by pressing Enter 
+def select(options, back=False):#allow people to choose menu using keyboard and select an option by pressing Enter 
     selected=0
     while True:
         frame=np.zeros((480, 640, 3), np.uint8)#a 480*640 black canvas was created using NumPy
         overlay.draw_menu(frame, options, selected)
-        overlay.center_text(frame, "W/S=move   ENTER=choose", 450, 0.6, config.COLORS["text"])
+        hint="W/S=move   ENTER=choose"
+        if back:
+            hint+="   ESC=back"
+        overlay.center_text(frame, hint, 450, 0.6, config.COLORS["text"])
         cv2.imshow(config.WINDOW_NAME, frame)
 
         key=cv2.waitKey(50) & 0xFF  #"50":wait for 50ms, "& 0xFF":extracts the lower 8 bits of the key press return value, making key codes easier to process consistently
@@ -34,6 +37,9 @@ def select(options):#allow people to choose menu using keyboard and select an op
         elif key == ENTER_KEY:
             cv2.destroyAllWindows()
             return selected
+        elif key == 27 and back:
+            cv2.destroyAllWindows()
+            return None
 
 def menu():
     options=["Play game", "Leaderboard", "Quit"]
@@ -42,17 +48,16 @@ def menu():
     return choice
 
 def choose_difficulty():
-    options=["Easy", "Hard"]
-    choice=select(options)
-    if choice==0:
-        level="easy"
-    else:
-        level="hard"
-    return level
+    choice=select(["Easy", "Hard"], back=True)
+    if choice is None:
+        return None
+    if choice == 0:
+        return "easy"
+    return "hard"
 
 
 def show_leaderboard(): #show the leaderboard with the top5
-    scores=top_scores(5)
+    scores=top_players(5)
     frame=np.zeros((480, 640, 3), np.uint8)
     overlay.draw_leaderboard(frame, scores)
     if len(scores) == 0:
@@ -73,7 +78,7 @@ def keyboard(game):#when camera or the model is not available, changing to use k
             print("Invalid key. Please type 'r', 'p' or 's'.")
             continue
         player_move=moves[key]  #transfer the keys to rock/paper/scissors
-        ai_move=ai_choose(game.history, game.difficulty)  # based on previous records and current mode, let ai choose the gesture
+        ai_move=ai_choose(game.past + game.history, game.difficulty)
         result=game.play_round(player_move, ai_move)  #compare the gesture and get result
         print(f"You: {player_move} | AI: {ai_move} -> {result}")
         print(f"Score  You {game.player_score} : {game.ai_score} AI")
@@ -112,10 +117,10 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
             if key == ord(" "): #if player enter space, then start countdown
                 state="countdown"
                 state_start=now
+                last_player=None
             elif key in move:
                 locked_move=move[key]
                 confidence=None #added by ahmed(if we used keyboard the confidence is none)
-
         elif state == "countdown":
             if now - state_start >= config.COUNTDOWN_SECONDS:
                 locked_move=player_gesture
@@ -139,7 +144,7 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
 
         
         if locked_move in config.MOVES:
-            ai_move=ai_choose(game.history, game.difficulty)  # AI chooses before the move is added to history
+            ai_move=ai_choose(game.past + game.history, game.difficulty)
             last_result=game.play_round(locked_move, ai_move)
             last_player=locked_move
             last_conf=confidence
@@ -154,21 +159,25 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
             overlay.draw_box(frame)
             overlay.draw_round_info(frame, game.round_no + 1, game.player_score, game.ai_score)
             if last_player is not None:
-                overlay.draw_moves(frame, last_player, last_conf, last_ai)
+                overlay.draw_moves_banner(frame, last_player, last_conf, last_ai, last_result, game.player_score, game.ai_score)
             if state == "countdown":
                 seconds_left=config.COUNTDOWN_SECONDS - int(now - state_start)
                 overlay.draw_countdown(frame, max(1, seconds_left))
             elif state == "result":
                 overlay.draw_result(frame, last_result)
-            elif state == "waiting":  #Prompt the player that they can press Space to start, use R/P/S via the keyboard, or press Q to quit.
-                overlay.center_text(frame, "SPACE=play   R/P/S=keyboard   Q=quit",
-                                    465, 0.6, config.COLORS["text"])
-
+            elif state == "waiting":
+                overlay.center_text(frame, "SPACE=play   R/P/S=keyboard   Q=quit", 465, 0.6, config.COLORS["text"])
+                if player_gesture == "nothing":
+                    overlay.center_text(frame, "Put your hand in the box", 362, 0.7, config.COLORS["draw"])
         cv2.imshow(config.WINDOW_NAME, frame)
 
 
 def play_game(player):#Run one full game and save the player's score.
-    game=Game(player, config.BEST_OF, choose_difficulty())
+    level=choose_difficulty()
+    if level is None:
+        return None
+    game=Game(player, config.BEST_OF, level)
+    game.past=load_history(player)
 
     cap=camera.open_camera()
     predict_move=None
@@ -191,6 +200,8 @@ def play_game(player):#Run one full game and save the player's score.
         print("Switching to keyboard mode.")
         keyboard(game)      # continues from the current score
 
+    save_history(player, game.history)
+
     if not game.is_over():
         print("Game stopped before the end.")
         return None
@@ -201,7 +212,7 @@ def play_game(player):#Run one full game and save the player's score.
     else:
         print("AI wins! Don't be discouraged. Keep trying!")
     print(get_stats(game.history)["habit"])
-    save_score(player, game.player_score)
+    save_result(player, winner == "player", game.difficulty)
 
 
     

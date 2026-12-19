@@ -14,28 +14,42 @@ def load_scores():
         print("Leaderboard file is broken, starting from empty.")
         return []
 
-# Adapted from: https://blog.finxter.com/how-to-append-data-to-a-json-file-in-python/
-def save_score(name, score):
+POINTS = {"easy": 1, "hard": 2}
+
+
+def save_result(name, won, difficulty):
+    """Store one finished game: who played, if they won, on which level."""
     scores = load_scores()
-    scores.append({"name": name, "score": score})
+    scores.append({"name": name, "won": won, "difficulty": difficulty})
     os.makedirs(os.path.dirname(LEADERBOARD_PATH), exist_ok=True)
     with open(LEADERBOARD_PATH, "w", encoding="utf-8") as file:
         json.dump(scores, file, indent=2)
 
-# Adapted from: https://www.geeksforgeeks.org/?p=1146153
-# and https://www.101computing.net/?p=4033
-def top_scores(n=5):
-    scores = load_scores()
-    ranked = sorted(scores, key=lambda entry: entry["score"], reverse=True)
-    return [(entry["name"], entry["score"]) for entry in ranked[:n]]
 
-# testing alone
+# setdefault: https://docs.python.org/3/library/stdtypes.html#dict.setdefault
+def top_players(n=5):
+    """Add up each player's games and return [(name, text)] best first."""
+    totals = {}
+    for entry in load_scores():
+        if "won" not in entry:          # skip old-format entries
+            continue
+        player = totals.setdefault(entry["name"],
+                                   {"points": 0, "wins": 0, "played": 0})
+        player["played"] += 1
+        if entry["won"]:
+            player["wins"] += 1
+            player["points"] += POINTS.get(entry["difficulty"], 1)
+
+    ranked = sorted(totals.items(), key=lambda item: item[1]["points"],
+                    reverse=True)
+    return [(name, f"{d['points']} pts ({d['wins']}/{d['played']})")
+            for name, d in ranked[:n]]
+
+
+# testing alone (uses its own file, so the real leaderboard stays clean)
 if __name__ == "__main__":
-    save_score("Sara", 5)
-    save_score("Ali", 4)
-    save_score("Budi", 2)
-    save_score("Citra", 3)
-    save_score("Dewi", 1)
-    save_score("Eka", 4)
-    print("Top 5:", top_scores())
-    print("Top 3:", top_scores(3))
+    LEADERBOARD_PATH = "data/test_leaderboard.json"
+    save_result("Sara", True, "hard")
+    save_result("Sara", False, "easy")
+    save_result("Ali", True, "easy")
+    print(top_players())

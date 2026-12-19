@@ -9,12 +9,18 @@ SOURCE_CLASSES = ["Nothing", "Paper", "Rock", "Scissors"]
 _model = tf.keras.models.load_model(MODEL_FILE, compile=False)
 
 
+MIN_CONFIDENCE = 0.6
+
+
 def predict_move(image):
+    """Return (move, confidence); move is "nothing" if unsure."""
     probs = _model.predict(image, verbose=0)[0]
-    scores = {name.lower(): float(p) for name, p in zip(SOURCE_CLASSES, probs)
-              if name.lower() in config.MOVES}
-    best = max(scores, key=scores.get)
-    return best, scores[best]
+    best = int(np.argmax(probs))
+    label = SOURCE_CLASSES[best].lower()
+    confidence = float(probs[best])
+    if confidence < MIN_CONFIDENCE:
+        label = "nothing"
+    return label, confidence
 
 
 if __name__ == "__main__":

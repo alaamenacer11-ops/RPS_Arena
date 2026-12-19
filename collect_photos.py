@@ -4,8 +4,7 @@ import config
 from camera import open_camera, read_frame, draw_box, get_hand_crop
 
 DATA_DIR = "data/webcam"
-KEYS = {ord("r"): "rock", ord("p"): "paper", ord("s"): "scissors"}
-
+KEYS = {ord("r"): "rock", ord("p"): "paper", ord("s"): "scissors", ord("n"): "nothing"}
 
 def next_free_path(folder, label):
     n = 1
@@ -24,7 +23,7 @@ def collect_photos():
     for label in KEYS.values():
         os.makedirs(os.path.join(DATA_DIR, label), exist_ok=True)
 
-    print("r = rock, p = paper, s = scissors, q = quit")
+        print("r = rock, p = paper, s = scissors, n = nothing, q = quit")
 
     while True:
         frame = read_frame(cap)
