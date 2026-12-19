@@ -114,6 +114,7 @@ def camera_game(game, cap, predict_move):#plays the game with the webcam. SPACE 
                 state_start=now
             elif key in move:
                 locked_move=move[key]
+                confidence=None #added by ahmed(if we used keyboard the confidence is none)
 
         elif state == "countdown":
             if now - state_start >= config.COUNTDOWN_SECONDS:
