@@ -1,103 +1,88 @@
-RPS ARENA - User Manual
-AIT102 Python and TensorFlow Programming - Final Project
+		RPS ARENA - User Manual
+      AIT102 Python and TensorFlow Programming - Final Project
 
 
 1) INTRODUCTION
 
-RPS Arena is a Rock Paper Scissors game you play against an AI using your webcam.
-A TensorFlow network recognises your hand gesture, and the AI plays back.
+RPS Arena is a Rock Paper Scissors game you play against an AI using your webcam. A TensorFlow network recognises your hand gesture, and the AI plays back depending on the mode: 
+  In easy mode the AI picks random moves.
+  In Hard mode the AI learns your habits (even from different games) and tries to beat them.
 
-  Easy mode: the AI picks random moves.
-  Hard mode: the AI learns your habits, even from earlier games, and tries to beat them.
-
-Features: live gesture recognition, Easy and Hard modes, on-screen emoji and scores,
-a leaderboard with points, end-of-game statistics, and a keyboard mode for when no
-camera is available.
+Features: live gesture recognition, Easy/Hard modes, on-screen emoji and score overlay, leaderboard with points, end-of-game statistics, and keyboard mode if no camera is available.
 
 
 2) REQUIREMENTS
 
-  - A computer with a webcam (or just a keyboard)
-  - Python 3.11 or 3.12
-  - The libraries in requirements.txt: tensorflow, tensorflow-datasets,
-    opencv-python, numpy, matplotlib, scikit-learn
-  - The trained model file: models/rps_model.h5
+  - A computer with a webcam or a keyboard
+  - Python 3.11 or 3.12 so TensorFlow works
+  - The libraries in requirements.txt: tensorflow, tensorflow-datasets, opencv-python, numpy, matplotlib, scikit-learn
+  - The model file models/rps_model.h5
 
 
-3) INSTALLATION
+10)INSTALLATION
+  1. Open a terminal in the RPS_Arena folder (Windows: click the folder's address bar, type cmd, press Enter).
+  2. Run: pip install -r requirements.txt
+  3. Download our fine-tuned model and put it in the models folder. It must be named rps_model.h5:
 
-  1. Open the RPS_Arena folder, click the address bar, type cmd and press Enter.
-  2. Run:  pip install -r requirements.txt
-  3. Download our fine-tuned model and put it in the models folder. It must be
-     named rps_model.h5:
      https://drive.google.com/file/d/1-i9ttfkMKh1FpASsNwbAAZrOBYPhN1IU/view
-     If that link does not work, you can use the original model from before our
-     fine-tuning. Download Model_4_classes.h5 using the link in the README of this
-     page, then rename it to rps_model.h5:
+     
+     If that link does not work, you can use the original model from before our fine-tuning. Download Model_4_classes.h5 using the link in the README of this page, then rename it to rps_model.h5:
+
      https://github.com/Data-Science-Community-SRM/Hand-Gesture-Recognition-Rock-Paper-Scissor
 
 
-4) HOW TO RUN
 
-  1. In the same window, run:  python main.py
-  2. Type your name and press Enter. Use the same name every time, because your
-     points and move history are saved under it.
+3) HOW TO RUN
 
+Run python main.py
 
-5) HOW TO PLAY
-
-Click on the game window first so that it receives your key presses.
-
-Menu
-  W / S     move up / down
-  ENTER     choose
-  ESC       go back (on the difficulty screen)
-
-Playing a round
-  1. Choose "Play game", then Easy or Hard. The camera opens.
-  2. Press SPACE to start the 3-second countdown.
-  3. Hold rock, paper or scissors inside the white box until the countdown ends.
-  4. The AI plays, and a banner shows both moves and scores. The ring around each
-     emoji is green for the winner, red for the loser and yellow for a draw. The
-     percentage shows how sure the model was about your gesture.
-  5. After about 2 seconds, press SPACE for the next round.
-
-Other keys
-  R / P / S   play rock / paper / scissors with the keyboard instead.
-              The banner then shows (key) instead of a percentage.
-  Q           quit the game at any time
-
-If no hand is recognised, the round is not counted and you can try again.
-
-The game is best of five: the first to win 3 rounds wins. At the end you see the
-winner and your gesture statistics. Press SPACE or wait 6 seconds to return to the menu.
-
-If the camera or the model cannot load, the game switches to keyboard mode: type
-r, p or s in the terminal and press Enter.
-
-Leaderboard
-  Choose "Leaderboard" in the menu to see the top 5 players. Press any key to go back.
-
-Tips: use good light and a plain background, keep your whole hand in the box, hold
-paper flat with all fingers open, and spread the two scissors fingers apart.
+Type your name and press Enter. Use the same name every time as your points and moves history are saved under it.
 
 
-6) HOW IT WORKS
+4) HOW TO PLAY
 
-Recognition: the camera image inside the box is resized to 150 x 150 and sent to a CNN
-(InceptionV3, fine-tuned on our own webcam photos). It picks one of four labels:
-nothing, paper, rock or scissors. Below 60% confidence the result counts as "nothing".
-On 120 test photos it scored 96.7% before fine-tuning and 98.3% after.
+Press(focus) on the running window first.
 
-AI: in Hard mode it looks at what you usually play after your last move and plays the
-move that beats it. 20% of the time it plays randomly, so it stays hard to predict.
-Your last 200 moves are saved in data/history.json.
+Menu:  W/S=move,  ENTER=choose
 
-Leaderboard: an Easy win gives 1 point and a Hard win gives 2. Results are saved in
-data/leaderboard.json, which is created automatically.
+  - If you chose play:
+
+	Pick the difficulty and wait for the webcam to launch.
+	
+  	    1. Press SPACE to start a 3-second countdown.
+            2. Put your hand in the box before the countdown ends.
+  	    3. Show rock, paper or scissors and hold it still. When the count reaches zero, it reads your move.
+  	    4. The AI plays. A banner shows both moves as emoji, with a ring: green = winner, red = loser, yellow = draw. It also shows how sure the model was about your gesture (%).
+  	    5. Wait a bit and press SPACE for the next round.
+
+  	R/P/S :     play with the keyboard instead and it'll be shown as (key) instead of the model's confidence
+  	Q     :     quit at any time
+
+	If no hand is recognised, the round is not counted you can just try again. The game is best of five (first to win 3 times). At the end you see the winner and the game summary. 	Press SPACE or wait 6 seconds to return to the menu.
+
+	If the camera or model cannot load, the game switches to keyboard mode: type r, p or s in the terminal and press Enter.
+
+	Tips: use good light and a plain background, keep your whole hand in the box, hold paper flat with all fingers open, and spread scissors' two fingers apart.
+
+	After each game, the player's stats are saved to data/history.json
+
+  - If you chose leaderboard:
+	
+	A window will pop showing top 5 players ranked by score
+	
+	
 
 
-7) PROJECT FILES
+5) HOW IT WORKS
+
+Recognition: the camera image in the box is resized to 150 x 150 and sent to a CNN (InceptionV3, fine-tuned on our own webcam photos). It picks one of four labels: nothing, paper, rock or scissors. Below 60% confidence it counts as "no hand". On 120 test photos it scored 96.7% before fine-tuning and 98.3% after (see graphs/).
+
+AI: in Easy mode it plays randomly. In Hard mode it guesses your next move from what you usually play after your last move, and plays the move that beats it (20% of the time it plays randomly). Your moves are saved in data/history.json so it remembers you next game by your name.
+
+Leaderboard: an Easy win gives 1 point, a Hard win 2 points. The top 5 players are shown with points and wins/games played (saved in data/leaderboard.json, created automatically).
+
+
+6) PROJECT FILES
 
   main.py            starts the game (menus, game loop)
   config.py          shared settings
@@ -107,26 +92,26 @@ data/leaderboard.json, which is created automatically.
   game.py            rounds, scores and winner
   ai_opponent.py     Easy and Hard AI, move history
   leaderboard.py     saves results and ranks players
-  collect_photos.py  tool: take webcam photos for training and testing
-  train_model.py     tool: train the model
+  collect_photos.py  tool: take webcam photos for training/testing
   fine_tune.py       tool: fine-tune the model on webcam photos
   evaluate.py        tool: accuracy and confusion matrix
-  assets/            emoji pictures (simple shapes are drawn if they are missing)
+  train_model.py     original training script (Google Colab)
+  assets/            emoji pictures
   models/            the trained model
-  graphs/            training and evaluation graphs
+  graphs/            confusion matrices before/after fine-tuning
 
 The tools are not needed to play.
 
 
-8) TROUBLESHOOTING
+7) TROUBLESHOOTING
 
-  "No module named ..."         run pip install -r requirements.txt
-  "Model could not be loaded"   check that models/rps_model.h5 exists
-  TensorFlow won't install      use Python 3.11 or 3.12
-  Camera doesn't open           close other apps that use the camera
+  "No module named ..."       pip install -r requirements.txt
+  "Model could not be loaded" check models/rps_model.h5 exists
+  TensorFlow won't install    use Python 3.11 or 3.12
+  Camera doesn't open         close other apps using the camera
 
 
-9) TEAM
+8) TEAM
 
   Adem Sassi               Model        train_model.py, model.py
   Wissal Samti             Webcam       camera.py, collect_photos.py
@@ -136,7 +121,7 @@ The tools are not needed to play.
   Duan Yingshu             Integration  main.py, README.txt, requirements.txt
 
 
-10) CREDITS AND SOURCES
+9) CREDITS AND SOURCES
 
 Adapted code is marked in the source files with its URL.
 
