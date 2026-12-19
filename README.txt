@@ -28,10 +28,13 @@ camera is available.
 
   1. Open the RPS_Arena folder, click the address bar, type cmd and press Enter.
   2. Run:  pip install -r requirements.txt
-  3. Download Model_4_classes.h5 using the link in the README of this page:
+  3. Download our fine-tuned model and put it in the models folder. It must be
+     named rps_model.h5:
+     https://drive.google.com/file/d/1-i9ttfkMKh1FpASsNwbAAZrOBYPhN1IU/view
+     If that link does not work, you can use the original model from before our
+     fine-tuning. Download Model_4_classes.h5 using the link in the README of this
+     page, then rename it to rps_model.h5:
      https://github.com/Data-Science-Community-SRM/Hand-Gesture-Recognition-Rock-Paper-Scissor
-     Put it in the models folder and rename it to rps_model.h5.
-     This is the original model, before our fine-tuning (see section 6).
 
 
 4) HOW TO RUN
