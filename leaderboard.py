@@ -55,4 +55,4 @@ if __name__ == "__main__":
     save_result("Sara", False, "easy")
     save_result("Ali", True, "easy")
     print(top_players())
-    os.remove(LEADERBOARD_PATH)
+    #os.remove(LEADERBOARD_PATH)
