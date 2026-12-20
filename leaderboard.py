@@ -48,11 +48,11 @@ def top_players(n=5):
             for name, d in ranked[:n]]
 
 
-# testing alone (uses its own file, so the real leaderboard stays clean)
+# testing alone (so the real leaderboard stays clean)
 if __name__ == "__main__":
     LEADERBOARD_PATH = "data/test_leaderboard.json"
     save_result("Sara", True, "hard")
     save_result("Sara", False, "easy")
     save_result("Ali", True, "easy")
     print(top_players())
-    #os.remove(LEADERBOARD_PATH)
+    os.remove(LEADERBOARD_PATH)
